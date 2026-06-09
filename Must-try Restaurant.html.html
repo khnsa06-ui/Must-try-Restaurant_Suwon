@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>수원 맛집 추천 서비스</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', Arial;
+    margin: 0;
+    text-align: center;
+
+    /* 파스텔 배경 */
+    background: linear-gradient(135deg, #ffd6e0, #d6f0ff);
+}
+
+/* 헤더 */
+.header {
+    background: rgba(255,255,255,0.6);
+    color: #555;
+    padding: 25px;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+/* 섹션 */
+.section {
+    margin: 20px;
+}
+
+/* 버튼 */
+button {
+    margin: 6px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 25px;
+    background: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+    background: #ffeef2;
+}
+
+/* 선택된 버튼 */
+.selected {
+    background: #ff9eb5 !important;
+    color: white;
+    font-weight: bold;
+}
+
+/* 카드 */
+.card {
+    margin: 40px auto;
+    padding: 30px;
+    width: 75%;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.7);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+/* 태그 */
+.tag {
+    display:inline-block;
+    margin:5px;
+    padding:6px 14px;
+    background:#fff;
+    border-radius:20px;
+}
+
+/* 평점 */
+.sort {
+    color:#ff7f50;
+    font-weight:bold;
+}
+
+/* 추천 버튼 */
+.search-btn {
+    margin-top: 20px;
+    background: linear-gradient(45deg, #ff9eb5, #a0e7e5);
+    color: white;
+    padding: 14px 24px;
+    border-radius: 30px;
+    font-size: 16px;
+}
+
+/* 음식 아이콘 */
+.food-icon {
+    font-size: 18px;
+    margin-right: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">🍽️ 수원 맛집 추천 서비스 💕</div>
+
+<!-- 목적 -->
+<div class="section">
+<h3>목적</h3>
+<button onclick="selectBtn(this,'purpose','가족')">가족</button>
+<button onclick="selectBtn(this,'purpose','데이트')">데이트</button>
+<button onclick="selectBtn(this,'purpose','친구')">친구</button>
+<button onclick="selectBtn(this,'purpose','혼밥')">혼밥</button>
+<button onclick="selectBtn(this,'purpose','상견례')">상견례</button>
+</div>
+
+<!-- 분위기 -->
+<div class="section">
+<h3>분위기 (멀티 선택)</h3>
+<button onclick="selectBtn(this,'vibe','조용함')">조용함</button>
+<button onclick="selectBtn(this,'vibe','활기참')">활기참</button>
+<button onclick="selectBtn(this,'vibe','감성')">감성</button>
+<button onclick="selectBtn(this,'vibe','고급')">고급</button>
+</div>
+
+<!-- 가격 -->
+<div class="section">
+<h3>가격</h3>
+<button onclick="selectBtn(this,'price','1만원이하')">1만원</button>
+<button onclick="selectBtn(this,'price','3만원이하')">3만원</button>
+<button onclick="selectBtn(this,'price','5만원이하')">5만원</button>
+<button onclick="selectBtn(this,'price','10만원이하')">10만원</button>
+</div>
+
+<!-- 날씨 -->
+<div class="section">
+<h3>날씨</h3>
+<button onclick="selectBtn(this,'weather','화창함')">☀️</button>
+<button onclick="selectBtn(this,'weather','흐림')">☁️</button>
+<button onclick="selectBtn(this,'weather','비')">🌧</button>
+<button onclick="selectBtn(this,'weather','눈')">❄️</button>
+</div>
+
+<!-- 음식 -->
+<div class="section">
+<h3>음식 종류 (멀티 선택)</h3>
+
+<button onclick="selectBtn(this,'food','한식')">
+<span class="food-icon">🍚</span>한식
+</button>
+
+<button onclick="selectBtn(this,'food','중식')">
+<span class="food-icon">🥟</span>중식
+</button>
+
+<button onclick="selectBtn(this,'food','양식')">
+<span class="food-icon">🍝</span>양식
+</button>
+
+<button onclick="selectBtn(this,'food','일식')">
+<span class="food-icon">🍣</span>일식
+</button>
+
+</div>
+
+<br>
+
+<button class="search-btn" onclick="search()">✨ 추천 받기 ✨</button>
+
+<div id="result"></div>
+
+<script>
+
+let purpose="";
+let vibe=[];
+let price="";
+let weather="";
+let foods=[];
+
+// 선택 처리
+function selectBtn(btn,type,value){
+
+    if(type==="vibe"){
+        toggleMulti(btn,value,vibe);
+    }
+    else if(type==="food"){
+        toggleMulti(btn,value,foods);
+    }
+    else{
+        let buttons=btn.parentNode.querySelectorAll("button");
+
+        buttons.forEach(b=>{
+            b.classList.remove("selected");
+            b.innerText=b.innerText.replace("✔ ","");
+        });
+
+        btn.classList.add("selected");
+        btn.innerText="✔ "+value;
+
+        if(type==="purpose") purpose=value;
+        if(type==="price") price=value;
+        if(type==="weather") weather=value;
+    }
+}
+
+// 멀티 선택 함수
+function toggleMulti(btn,value,arr){
+    if(btn.classList.contains("selected")){
+        btn.classList.remove("selected");
+        btn.innerText=btn.innerText.replace("✔ ","");
+        arr.splice(arr.indexOf(value),1);
+    } else {
+        btn.classList.add("selected");
+        btn.innerText="✔ "+value;
+        arr.push(value);
+    }
+}
+
+// 키워드 생성
+function makeKeyword(){
+    let keyword="경기도 수원 ";
+
+    if(purpose==="가족") keyword+="가족 식사 ";
+    if(purpose==="데이트") keyword+="데이트 ";
+    if(purpose==="친구") keyword+="맛집 ";
+    if(purpose==="혼밥") keyword+="혼밥 ";
+    if(purpose==="상견례") keyword+="고급 ";
+
+    vibe.forEach(v=>{
+        if(v==="조용함") keyword+="조용한 ";
+        if(v==="활기참") keyword+="활기찬 ";
+        if(v==="감성") keyword+="분위기 좋은 ";
+        if(v==="고급") keyword+="고급 ";
+    });
+
+    if(price==="1만원이하") keyword+="저렴한 ";
+    if(price==="3만원이하") keyword+="적당한 ";
+    if(price==="5만원이하") keyword+="중간 가격 ";
+    if(price==="10만원이하") keyword+="고급 ";
+
+    if(weather==="화창함") keyword+="야외 좋은 ";
+    if(weather==="흐림") keyword+="아늑한 ";
+    if(weather==="비") keyword+="실내 좋은 ";
+    if(weather==="눈") keyword+="따뜻한 ";
+
+    foods.forEach(f=>{
+        keyword+=f+" ";
+    });
+
+    keyword+="평점 높은 순 리뷰 많은 맛집";
+
+    return keyword;
+}
+
+// 실행
+function search(){
+
+    let keyword=makeKeyword();
+
+    document.getElementById("result").innerHTML=`
+        <div class="card">
+            <h2>${keyword}</h2>
+
+            <div class="tag">${purpose||"목적"}</div>
+            <div class="tag">${vibe.length?vibe.join(", "):"분위기"}</div>
+            <div class="tag">${price||"가격"}</div>
+            <div class="tag">${weather||"날씨"}</div>
+            <div class="tag">${foods.length?foods.join(", "):"음식"}</div>
+
+            <p class="sort">⭐ 평점 높은 순 추천</p>
+        </div>
+    `;
+
+    let url="https://www.google.com/maps/search/?api=1&query="
+    +encodeURIComponent(keyword);
+
+    window.open(url,"_blank");
+}
+
+</script>
+
+</body>
+</html>
